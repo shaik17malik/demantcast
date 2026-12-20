@@ -41,6 +41,14 @@ services:
         value: planner@demandcast.local
       - key: DEMO_PLANNER_PASSWORD
         value: "PlannerDemo!2026"
+      - key: DEMO_ANALYST_EMAIL
+        value: analyst@demandcast.local
+      - key: DEMO_ANALYST_PASSWORD
+        value: "AnalystDemo!2026"
+      - key: DEMO_VIEWER_EMAIL
+        value: viewer@demandcast.local
+      - key: DEMO_VIEWER_PASSWORD
+        value: "ViewerDemo!2026"
       - key: CORS_ORIGINS
         value: https://demantcast-frontend.onrender.com
 
