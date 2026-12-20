@@ -9,7 +9,7 @@ class UserOut(BaseModel):
     id: int
     email: str
     full_name: str
-    role: Literal["admin", "planner"]
+    role: Literal["admin", "analyst", "viewer"]
 
 
 class LoginRequest(BaseModel):
