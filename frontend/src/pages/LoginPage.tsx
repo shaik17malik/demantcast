@@ -1,6 +1,39 @@
 import React, { useState } from 'react'
-import { BarChart3, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import {
+  Activity,
+  BarChart3,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+
+const DEMO_ACCOUNTS = [
+  {
+    role: 'Admin',
+    email: 'admin@demandcast.local',
+    password: 'AdminDemo!2026',
+    description: 'Full system access, model management and settings.',
+    icon: ShieldCheck,
+  },
+  {
+    role: 'Analyst',
+    email: 'analyst@demandcast.local',
+    password: 'AnalystDemo!2026',
+    description: 'Run forecasts, analyse inventory and import datasets.',
+    icon: Activity,
+  },
+  {
+    role: 'Viewer',
+    email: 'viewer@demandcast.local',
+    password: 'ViewerDemo!2026',
+    description: 'Read-only access to dashboards, forecasts and reports.',
+    icon: UserRound,
+  },
+] as const
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -23,105 +56,165 @@ export function LoginPage() {
     }
   }
 
+  const selectDemoAccount = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setEmail(account.email)
+    setPassword(account.password)
+    setError(null)
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8 space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-            <BarChart3 className="w-6 h-6" />
+    <main className="min-h-screen bg-slate-950 px-4 py-10 flex items-center justify-center">
+      <div className="w-full max-w-5xl space-y-7">
+        <header className="text-center text-white space-y-2">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-950/40">
+            <BarChart3 className="w-7 h-7" />
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">DemandCast</h1>
-            <p className="text-xs text-slate-500">Multi-Horizon Demand Forecasting & Inventory</p>
-          </div>
-        </div>
+          <h1 className="text-3xl font-bold tracking-tight">DemandCast</h1>
+          <p className="text-sm text-slate-300">
+            Multi-Horizon Demand Forecasting &amp; Inventory Intelligence
+          </p>
+          <p className="text-xs text-slate-400">
+            Sign in to access demand forecasts, inventory insights and model monitoring.
+          </p>
+        </header>
 
-        {error && (
-          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="analyst@demandcast.local"
-              />
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-2xl shadow-2xl shadow-black/20 border border-slate-200 overflow-hidden">
+          <div className="p-7 sm:p-9 space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Sign In</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Enter your account details to continue.
+              </p>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-11 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                autoComplete="current-password"
-              />
+            {error && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="analyst@demandcast.local"
+                    autoComplete="username"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-9 pr-11 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
               <button
-                type="button"
-                onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                aria-pressed={showPassword}
-                title={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                type="submit"
+                disabled={submitting}
+                className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {submitting ? 'Authenticating...' : 'Sign In'}
               </button>
+            </form>
+
+            <p className="text-xs text-slate-400 text-center">
+              Authorized DemandCast users only
+            </p>
+          </div>
+
+          <aside className="bg-slate-50 border-t md:border-t-0 md:border-l border-slate-200 p-7 sm:p-9 space-y-5">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Demo Credentials</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Select a role to fill its demo login details.
+              </p>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
+            <div className="space-y-3">
+              {DEMO_ACCOUNTS.map((account) => {
+                const Icon = account.icon
+                const selected = email === account.email
+                return (
+                  <div
+                    key={account.role}
+                    className={`rounded-xl border p-4 transition-colors ${
+                      selected
+                        ? 'border-indigo-300 bg-indigo-50/70'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-semibold text-slate-900">{account.role}</h3>
+                          {selected && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-indigo-700">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1">{account.description}</p>
+                        <p className="text-[11px] text-slate-500 mt-2 break-all">
+                          {account.email}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Password: <span className="font-mono text-slate-700">{account.password}</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => selectDemoAccount(account)}
+                          className="mt-3 text-xs font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                        >
+                          Use {account.role} Account →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </aside>
+        </section>
 
-        <div className="pt-4 border-t border-slate-200 space-y-2">
-          <div className="text-xs font-medium text-slate-500">Quick-fill demo accounts</div>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('admin@demandcast.local')
-                setPassword('AdminDemo!2026')
-              }}
-              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
-            >Admin</button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('analyst@demandcast.local')
-                setPassword('AnalystDemo!2026')
-              }}
-              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
-            >Analyst</button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('viewer@demandcast.local')
-                setPassword('ViewerDemo!2026')
-              }}
-              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
-            >Viewer</button>
-          </div>
-        </div>
+        <p className="text-center text-[11px] text-slate-500">
+          DemandCast · Demand Forecasting &amp; Inventory Intelligence Platform
+        </p>
       </div>
-    </div>
+    </main>
   )
 }
