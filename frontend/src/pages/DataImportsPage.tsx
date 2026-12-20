@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Download, Upload } from 'lucide-react'
 import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import type { ImportHistoryItem, ImportPreviewResponse } from '../types/api'
 
 export function DataImportsPage() {
+  const { user } = useAuth()
   const [importType, setImportType] = useState<'daily_sales' | 'inventory_snapshots' | 'inbound_shipments'>(
     'daily_sales'
   )
@@ -95,6 +97,7 @@ export function DataImportsPage() {
         </div>
       )}
 
+      {user?.role !== 'viewer' ? (
       <form
         onSubmit={handlePreview}
         className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-wrap items-end gap-4"
@@ -134,7 +137,11 @@ export function DataImportsPage() {
           {loading ? 'Validating...' : 'Validate & Preview'}
         </button>
       </form>
-
+      ) : (
+        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-sm">
+          Viewer access is read-only. You can review import history, but uploading and committing CSV files requires the Analyst or Admin role.
+        </div>
+      )}
       {preview && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
