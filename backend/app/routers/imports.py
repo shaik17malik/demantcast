@@ -14,7 +14,7 @@ from app.schemas import (
     ImportPreviewResponse,
     ValidationErrorItem,
 )
-from app.security import get_current_user
+from app.security import get_current_user, require_analyst
 from app.services.imports import (
     confirm_csv_import,
     generate_template_csv,
@@ -45,7 +45,7 @@ def _to_history_item(h: ImportHistory) -> ImportHistoryItem:
 
 @router.post("/preview", response_model=ImportPreviewResponse)
 async def preview_import(
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(require_analyst)],
     db: Annotated[Session, Depends(get_db)],
     file: UploadFile = File(...),
     import_type: str = Form(...),
