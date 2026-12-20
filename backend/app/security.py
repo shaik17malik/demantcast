@@ -105,3 +105,17 @@ def require_admin(current_user: Annotated[User, Depends(get_current_user)]) -> U
             },
         )
     return current_user
+
+
+
+def require_analyst(current_user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Allow Admin and Analyst roles to perform operational actions."""
+    if current_user.role not in {"admin", "analyst"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "message": "Analyst or Admin role is required to perform this action.",
+                "code": "FORBIDDEN_ANALYST_REQUIRED",
+            },
+        )
+    return current_user
