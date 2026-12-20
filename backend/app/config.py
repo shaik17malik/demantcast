@@ -36,8 +36,13 @@ class Settings(BaseSettings):
 
     demo_admin_email: str = "admin@demandcast.local"
     demo_admin_password: str = "AdminDemo!2026"
+    # Legacy Planner credentials are retained only to migrate existing demo users.
     demo_planner_email: str = "planner@demandcast.local"
     demo_planner_password: str = "PlannerDemo!2026"
+    demo_analyst_email: str = "analyst@demandcast.local"
+    demo_analyst_password: str = "AnalystDemo!2026"
+    demo_viewer_email: str = "viewer@demandcast.local"
+    demo_viewer_password: str = "ViewerDemo!2026"
 
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173"
 
