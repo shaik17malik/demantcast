@@ -43,17 +43,54 @@ def seed_database(db: Session, train_models: bool = True) -> dict:
             is_active=True,
         )
         db.add(admin)
+    else:
+        admin.role = "admin"
+        admin.is_active = True
 
-    planner = db.scalar(select(User).where(User.email == settings.demo_planner_email))
-    if planner is None:
-        planner = User(
-            email=settings.demo_planner_email,
-            full_name="Liam Patel (Planner)",
-            hashed_password=hash_password(settings.demo_planner_password),
-            role="planner",
+    analyst = db.scalar(select(User).where(User.email == settings.demo_analyst_email))
+    legacy_planner = None
+    if settings.demo_planner_email != settings.demo_analyst_email:
+        legacy_planner = db.scalar(select(User).where(User.email == settings.demo_planner_email))
+
+    if analyst is None and legacy_planner is not None:
+        # Convert the old Planner demo account without losing its foreign-key history.
+        analyst = legacy_planner
+        analyst.email = settings.demo_analyst_email
+        analyst.full_name = "Liam Patel (Analyst)"
+        analyst.hashed_password = hash_password(settings.demo_analyst_password)
+        analyst.role = "analyst"
+        analyst.is_active = True
+    elif analyst is None:
+        analyst = User(
+            email=settings.demo_analyst_email,
+            full_name="Liam Patel (Analyst)",
+            hashed_password=hash_password(settings.demo_analyst_password),
+            role="analyst",
             is_active=True,
         )
-        db.add(planner)
+        db.add(analyst)
+    else:
+        analyst.role = "analyst"
+        analyst.is_active = True
+
+    # If both an Analyst and a legacy Planner record exist, retire the old login.
+    if legacy_planner is not None and analyst is not legacy_planner:
+        legacy_planner.role = "analyst"
+        legacy_planner.is_active = False
+
+    viewer = db.scalar(select(User).where(User.email == settings.demo_viewer_email))
+    if viewer is None:
+        viewer = User(
+            email=settings.demo_viewer_email,
+            full_name="Ava Morgan (Viewer)",
+            hashed_password=hash_password(settings.demo_viewer_password),
+            role="viewer",
+            is_active=True,
+        )
+        db.add(viewer)
+    else:
+        viewer.role = "viewer"
+        viewer.is_active = True
     db.flush()
 
     # 2. Policy
