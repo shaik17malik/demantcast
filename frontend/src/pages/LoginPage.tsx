@@ -53,7 +53,7 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="planner@demandcast.local"
+                placeholder="analyst@demandcast.local"
               />
             </div>
           </div>
