@@ -78,7 +78,7 @@ async def preview_import(
 @router.post("/confirm", response_model=ImportHistoryItem)
 def confirm_import(
     payload: ImportConfirmRequest,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(require_analyst)],
     db: Annotated[Session, Depends(get_db)],
 ) -> ImportHistoryItem:
     try:
