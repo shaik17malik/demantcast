@@ -32,7 +32,7 @@ from app.schemas import (
     TriggerForecastRequest,
     WarehouseOption,
 )
-from app.security import get_current_user
+from app.security import get_current_user, require_analyst
 from app.services.inventory import compute_inventory_risks
 from app.services.jobs import enqueue_job
 
@@ -419,7 +419,7 @@ def get_forecast_explorer(
 @router.post("/forecasts/trigger", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
 def trigger_forecast(
     payload: TriggerForecastRequest,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(require_analyst)],
     db: Annotated[Session, Depends(get_db)],
 ) -> JobOut:
     dedup_key = f"run_forecast:{payload.horizon_days}:{payload.model_version_id or 'active'}"
