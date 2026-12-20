@@ -18,9 +18,6 @@ from app.ml.metrics import (
     compute_wmape,
     validate_forecast_quantiles,
 )
-from app.ml.models_baseline import SarimaBaselineModel, SeasonalNaiveModel
-from app.ml.models_ml import LSTMForecasterModel, XGBoostQuantileModel
-from app.ml.models_tft import TFTForecasterModel
 from app.models import (
     DailySale,
     DatasetVersion,
@@ -34,13 +31,26 @@ from app.models import (
 
 logger = logging.getLogger(__name__)
 
-MODEL_REGISTRY = {
-    "seasonal_naive": SeasonalNaiveModel,
-    "sarima": SarimaBaselineModel,
-    "xgboost": XGBoostQuantileModel,
-    "lstm": LSTMForecasterModel,
-    "tft": TFTForecasterModel,
-}
+def load_model_class(name: str):
+    """Import only the selected model implementation to keep API startup lightweight."""
+    if name == "seasonal_naive":
+        from app.ml.models_baseline import SeasonalNaiveModel
+        return SeasonalNaiveModel
+    if name == "sarima":
+        from app.ml.models_baseline import SarimaBaselineModel
+        return SarimaBaselineModel
+    if name == "xgboost":
+        from app.ml.models_ml import XGBoostQuantileModel
+        return XGBoostQuantileModel
+    if name == "lstm":
+        from app.ml.models_ml import LSTMForecasterModel
+        return LSTMForecasterModel
+    if name == "tft":
+        from app.ml.models_tft import TFTForecasterModel
+        return TFTForecasterModel
+    raise ValueError(f"Unknown model name: {name}")
+
+
 
 HORIZONS = [7, 14, 28]
 
@@ -234,7 +244,7 @@ def train_and_evaluate_models(
     created_models: list[ModelVersion] = []
 
     for name in ordered_names:
-        model_cls = MODEL_REGISTRY[name]
+        model_cls = load_model_class(name)
         version_tag = f"{name}-{ts_tag}"
         mv = ModelVersion(
             model_name=name,
