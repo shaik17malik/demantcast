@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Play, Sparkles } from 'lucide-react'
 import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import { ForecastFanChart } from '../components/ForecastFanChart'
 import type {
   FilterOptionsResponse,
@@ -10,6 +11,7 @@ import type {
 } from '../types/api'
 
 export function ForecastExplorerPage() {
+  const { user } = useAuth()
   const [filters, setFilters] = useState<FilterOptionsResponse | null>(null)
   const [skuId, setSkuId] = useState<number | null>(null)
   const [warehouseId, setWarehouseId] = useState<number | null>(null)
@@ -130,14 +132,16 @@ export function ForecastExplorerPage() {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleRunForecast}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5" />
-            Run {horizon}d Forecast
-          </button>
+          {user?.role !== 'viewer' && (
+            <button
+              type="button"
+              onClick={handleRunForecast}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5" />
+              Run {horizon}d Forecast
+            </button>
+          )}
         </div>
       </div>
 
