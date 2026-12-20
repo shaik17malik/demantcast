@@ -24,7 +24,7 @@ from app.db import Base
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role IN ('admin', 'planner')", name="ck_users_role"),)
+    __table_args__ = (CheckConstraint("role IN ('admin', 'analyst', 'viewer')", name="ck_users_role"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
