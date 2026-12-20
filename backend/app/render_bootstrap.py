@@ -5,10 +5,10 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.config import get_settings
-from app.db import get_session_factory
+from app.db import get_engine, get_session_factory
 from app.models import ForecastRun, ModelVersion, User
 from app.seed import seed_database
 from app.ml.pipeline import run_forecast_job, train_and_evaluate_models
@@ -23,12 +23,30 @@ def run_migrations() -> None:
     command.upgrade(alembic_cfg, "head")
 
 
+def upgrade_user_roles() -> None:
+    """Upgrade existing PostgreSQL role checks and migrate Planner accounts to Analyst."""
+    engine = get_engine()
+    if engine.dialect.name != "postgresql":
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE users DROP CONSTRAINT IF EXISTS ck_users_role"))
+        connection.execute(text("UPDATE users SET role = 'analyst' WHERE role = 'planner'"))
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD CONSTRAINT ck_users_role "
+                "CHECK (role IN ('admin', 'analyst', 'viewer'))"
+            )
+        )
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     settings = get_settings()
 
     logger.info("Applying database migrations...")
     run_migrations()
+    upgrade_user_roles()
 
     SessionLocal = get_session_factory()
     with SessionLocal() as db:
