@@ -1,0 +1,45 @@
+# Environments & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+.python/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+playwright-report/
+test-results/
+
+# Local runtime storage (PostgreSQL & model artifacts)
+storage/postgres/
+storage/test_postgres/
+storage/test_pg_smoke/
+storage/artifacts/*.pkl
+storage/artifacts/*.pt
+storage/artifacts/*.ckpt
+storage/artifacts/*.json
+!storage/artifacts/.gitkeep
+!storage/postgres/.gitkeep
+backend/storage/postgres/
+backend/storage/test_pg_smoke/
+backend/storage/artifacts/*.pkl
+backend/storage/artifacts/*.pt
+backend/storage/artifacts/*.ckpt
+backend/storage/artifacts/*.json
+backend/lightning_logs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo

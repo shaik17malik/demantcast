@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-demandcast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demandcast}
+      POSTGRES_DB: ${POSTGRES_DB:-demandcast}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-demandcast} -d ${POSTGRES_DB:-demandcast}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-demandcast}:${POSTGRES_PASSWORD:-demandcast}@postgres:5432/${POSTGRES_DB:-demandcast}
+      ARTIFACT_DIR: /app/storage/artifacts
+      ENABLE_EMBEDDED_WORKER: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - model_artifacts:/app/storage/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m app.seed &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-demandcast}:${POSTGRES_PASSWORD:-demandcast}@postgres:5432/${POSTGRES_DB:-demandcast}
+      ARTIFACT_DIR: /app/storage/artifacts
+    volumes:
+      - model_artifacts:/app/storage/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    command: python -m app.worker
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  model_artifacts:
