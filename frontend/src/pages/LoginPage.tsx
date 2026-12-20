@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext'
 
 export function LoginPage() {
   const { login } = useAuth()
-  const [email, setEmail] = useState('planner@demandcast.local')
-  const [password, setPassword] = useState('PlannerDemo!2026')
+  const [email, setEmail] = useState('analyst@demandcast.local')
+  const [password, setPassword] = useState('AnalystDemo!2026')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -94,27 +94,31 @@ export function LoginPage() {
 
         <div className="pt-4 border-t border-slate-200 space-y-2">
           <div className="text-xs font-medium text-slate-500">Quick-fill demo accounts</div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('planner@demandcast.local')
-                setPassword('PlannerDemo!2026')
-              }}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
-            >
-              Planner Role
-            </button>
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => {
                 setEmail('admin@demandcast.local')
                 setPassword('AdminDemo!2026')
               }}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
-            >
-              Admin Role
-            </button>
+              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
+            >Admin</button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('analyst@demandcast.local')
+                setPassword('AnalystDemo!2026')
+              }}
+              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
+            >Analyst</button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('viewer@demandcast.local')
+                setPassword('ViewerDemo!2026')
+              }}
+              className="px-2 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
+            >Viewer</button>
           </div>
         </div>
       </div>
