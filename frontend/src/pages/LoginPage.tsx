@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext'
 
 export function LoginPage() {
   const { login } = useAuth()
+  const [selectedRole, setSelectedRole] = useState<'admin' | 'planner'>('admin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -48,10 +49,31 @@ export function LoginPage() {
         <section className="grid grid-cols-1 gap-0 bg-white rounded-2xl shadow-2xl shadow-black/20 border border-slate-200 overflow-hidden">
           <div className="p-7 sm:p-9 space-y-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Sign In</h2>
+              <h2 className="text-xl font-bold text-slate-900">
+                {selectedRole === 'admin' ? 'Admin Sign In' : 'Planner Sign In'}
+              </h2>
               <p className="text-sm text-slate-500 mt-1">
-                Enter your account details to continue.
+                Choose your role, then enter your account details.
               </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1.5" role="group" aria-label="Select login role">
+              <button
+                type="button"
+                onClick={() => setSelectedRole('admin')}
+                aria-pressed={selectedRole === 'admin'}
+                className={'rounded-lg px-4 py-3 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 ' + (selectedRole === 'admin' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-transparent text-slate-600 hover:bg-white hover:text-slate-900')}
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedRole('planner')}
+                aria-pressed={selectedRole === 'planner'}
+                className={'rounded-lg px-4 py-3 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 ' + (selectedRole === 'planner' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-transparent text-slate-600 hover:bg-white hover:text-slate-900')}
+              >
+                Planner
+              </button>
             </div>
 
             {error && (
